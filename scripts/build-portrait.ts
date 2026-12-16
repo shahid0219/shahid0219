@@ -1,8 +1,9 @@
-// Builds the animated pixel portrait (GIF + PNG poster) for both GitHub themes.
+// Builds the animated monochrome pixel portrait (GIF + PNG poster) for both GitHub themes.
+// Source: source/portrait.png, fitted to a square card without cropping.
 //
 // Storyboard (20 fps, 11.4 s seamless loop):
-//   0.00 - 1.05  original photograph; a warm scanning line passes over it
-//   1.05 - 1.65  the photograph pixelates into a 40 x 40 mosaic
+//   0.00 - 1.05  source portrait; a scanning line passes over it
+//   1.05 - 1.65  the portrait pixelates into a 40 x 40 mosaic
 //   1.65 - 2.25  mosaic blocks contract into separated squares
 //   2.25 - 2.45  hold
 //   2.45 - 3.80  squares fly together into a 40 x 7 contribution graph
@@ -11,7 +12,7 @@
 //   4.95 - 6.67  each week-column unfolds into 40 rows, lighting the portrait
 //   6.67 - 9.45  the pixel portrait holds with one slow specular sweep
 //   9.45 - 10.45 the tiles close back into photo blocks
-//   10.45 - 11.1 mosaic resolves into the photograph -> frame 0 (seamless loop)
+//   10.45 - 11.1 mosaic resolves into the source portrait -> frame 0 (seamless loop)
 //
 // Usage: bun run scripts/build-portrait.ts [--theme dark|light] [--skip-gif]
 import { join } from "node:path";
@@ -24,7 +25,9 @@ import {
 } from "./lib/color.ts";
 import {
   SIZE, N, OFF, PITCH, CELL, RADIUS_CELL, CARD_RADIUS, STRIP_ROWS, STRIP_Y, STRIP_CELL, STRIP_RADIUS,
-  THEMES, buildPortrait, type PortraitData, type PortraitCell, CROP,
+  PORTRAIT_COLS, PORTRAIT_ROWS, PORTRAIT_COL0, PORTRAIT_ROW0,
+  PORTRAIT_W, PORTRAIT_H, PORTRAIT_X, PORTRAIT_Y,
+  THEMES, buildPortrait, type PortraitData, type PortraitCell,
 } from "./lib/portrait.ts";
 
 const FPS = 20;
@@ -260,9 +263,27 @@ function drawCloseStage(c: Canvas, data: PortraitData, t: number): void {
   }
 }
 
+// Light mode shows the monochrome portrait on a dark plate behind the portrait
+// cells, so the black field and pixel gaps stay clean.
+const PLATE = {
+  x: OFF + PORTRAIT_COL0 * PITCH,
+  y: OFF + PORTRAIT_ROW0 * PITCH,
+  w: (PORTRAIT_COLS - 1) * PITCH + CELL,
+  h: (PORTRAIT_ROWS - 1) * PITCH + CELL,
+};
+const SOURCE_PLATE = { x: PORTRAIT_X, y: PORTRAIT_Y, w: PORTRAIT_W, h: PORTRAIT_H };
+function drawPortraitPlate(c: Canvas, theme: Theme, alpha: number, rect = PLATE): void {
+  if (theme.key !== "light" || alpha <= 0) return;
+  c.fillRoundRect(rect.x, rect.y, rect.w, rect.h, 0, theme.ramp[0], alpha);
+}
+
 function renderFrame(t: number, theme: Theme, data: PortraitData): Canvas {
   const c = new Canvas(SIZE, SIZE);
   c.clear(theme.bg);
+
+  if (t >= T.mosaicEnd && t < T.hold1End) drawPortraitPlate(c, theme, 1);
+  else if (t >= UNFOLD_END - 0.05 && t < T.closeStart) drawPortraitPlate(c, theme, smoothstep(UNFOLD_END - 0.05, UNFOLD_END + 0.3, t));
+  else if (t >= T.closeStart && t < T.closeEnd) drawPortraitPlate(c, theme, 1, SOURCE_PLATE);
 
   if (t < T.mosaicEnd) drawPhoto(c, data);
   else if (t < T.hold1End) drawGapsStage(c, data, t);
@@ -285,16 +306,16 @@ function renderFrame(t: number, theme: Theme, data: PortraitData): Canvas {
 function seedsFor(theme: Theme): RGB[] {
   return [
     theme.bg, theme.border, theme.legend, theme.specular, theme.flash, theme.scan,
-    ...theme.ramp, ...theme.pixelPalette, ...theme.greens,
+    ...theme.ramp, ...theme.greens,
   ];
 }
 
 const QA_FRAMES = [0, 28, 44, 60, 80, 92, 112, 140, 190, 224];
 
-async function buildTheme(key: "dark" | "light", mode: "ramp" | "color", skipGif: boolean): Promise<void> {
+async function buildTheme(key: "dark" | "light", skipGif: boolean): Promise<void> {
   const root = join(import.meta.dir, "..");
   const theme = THEMES[key];
-  const data = buildPortrait(theme, mode);
+  const data = buildPortrait(theme);
   const tmpDir = join(root, ".tmp");
   mkdirSync(tmpDir, { recursive: true });
   const outDir = join(root, "assets", "portrait");
@@ -336,13 +357,12 @@ async function buildTheme(key: "dark" | "light", mode: "ramp" | "color", skipGif
 const args = process.argv.slice(2);
 const themeArg = args.includes("--theme") ? args[args.indexOf("--theme") + 1] : null;
 const skipGif = args.includes("--skip-gif");
-const modes: Record<"dark" | "light", "ramp" | "color"> = { dark: "ramp", light: "color" };
 
 async function main() {
-  console.log(`portrait crop: ${CROP.w}x${CROP.h}+${CROP.x}+${CROP.y}, grid ${N}x${N}, ${TOTAL_FRAMES} frames @ ${FPS} fps, loop ${LOOP}s`);
+  console.log(`portrait source: source/portrait.png, grid ${N}x${N}, ${TOTAL_FRAMES} frames @ ${FPS} fps, loop ${LOOP}s`);
   for (const key of ["dark", "light"] as const) {
     if (themeArg && themeArg !== key) continue;
-    await buildTheme(key, modes[key], skipGif);
+    await buildTheme(key, skipGif);
   }
   rmSync(join(import.meta.dir, "..", ".tmp", "frames-dark.rgba"), { force: true });
 }

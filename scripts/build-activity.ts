@@ -303,6 +303,140 @@ ${parts.join("\n")}
 `;
 }
 
+// Compact layout for narrow screens, selected in the README with a max-width media query.
+// 720 x 924 viewBox: 2 x 2 stats, full-year calendar, two-column language legend.
+function buildMobileSvg(data: ActivityData, stats: Stats, key: "dark" | "light"): string {
+  const theme = THEMES[key];
+  const t =
+    key === "dark"
+      ? { bg: "#0B0D10", ink: "#F3E9DA", muted: "#8C8579", hairline: "#2A2F36", accent: "#F2B24C" }
+      : { bg: "#F2ECE1", ink: "#14110E", muted: "#7D7263", hairline: "#D5CAB6", accent: "#C8452C" };
+  const hex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+  const green = theme.greens.map(hex);
+  const mono = fonts.monoRegular;
+  const monoM = fonts.monoMedium;
+  const W = 720;
+  const H = 924;
+  const M = 36;
+  const parts: string[] = [];
+  const text = (font: any, str: string, x: number, y: number, size: number, tracking: number, fill: string) => {
+    const { d } = textPath(font, str, x, y, size, tracking);
+    return `<path d="${d}" fill="${fill}"/>`;
+  };
+  const right = (str: string, xRight: number, y: number, size: number, tracking: number, fill: string) =>
+    `<path d="${rightAligned(mono, str, xRight, y, size, tracking)}" fill="${fill}"/>`;
+
+  parts.push(`<rect width="${W}" height="${H}" fill="${t.bg}"/>`);
+  parts.push(`<line x1="${M}" y1="24" x2="${W - M}" y2="24" stroke="${t.hairline}" stroke-width="1"/>`);
+  parts.push(text(monoM, "ACTIVITY LEDGER — LAST 12 MONTHS", M, 66, 22, 0.14, t.ink));
+  parts.push(text(mono, "REFRESHED DAILY · GITHUB ACTIONS", M, 98, 16, 0.14, t.muted));
+  parts.push(`<line x1="${M}" y1="118" x2="${W - M}" y2="118" stroke="${t.hairline}" stroke-width="1"/>`);
+
+  // Four headline figures in a 2 x 2 grid.
+  const cols = [
+    { label: "CONTRIBUTIONS", sub: "LAST 365 DAYS", value: stats.total },
+    { label: "ACTIVE DAYS", sub: "", value: stats.activeDays },
+    { label: "BEST DAY", sub: "", value: stats.bestDay },
+    { label: "PUBLIC REPOSITORIES", sub: "", value: data.publicRepos },
+  ];
+  cols.forEach((c, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = M + col * 336;
+    const top = 140 + row * 200;
+    if (col === 1) parts.push(`<line x1="${M + 318}" y1="${top - 8}" x2="${M + 318}" y2="${top + 140}" stroke="${t.hairline}" stroke-width="1"/>`);
+    parts.push(text(monoM, `0${i + 1}`, x, top, 15, 0.16, t.accent));
+    parts.push(text(fonts.serif, String(c.value), x, top + 88, 100, 0.0, t.ink));
+    parts.push(text(monoM, c.label, x, top + 124, 20, 0.08, t.ink));
+    if (c.sub) parts.push(text(mono, c.sub, x, top + 148, 15, 0.14, t.muted));
+  });
+  parts.push(`<line x1="${M}" y1="308" x2="${W - M}" y2="308" stroke="${t.hairline}" stroke-width="1"/>`);
+  parts.push(`<line x1="${M}" y1="512" x2="${W - M}" y2="512" stroke="${t.hairline}" stroke-width="1"/>`);
+
+  // Contribution calendar.
+  const pitch = 11.4;
+  const cell = 8.8;
+  const gx = 72;
+  const gy = 592;
+  const cols2 = data.weeks.length;
+  parts.push(text(monoM, "CONTRIBUTION CALENDAR", M, 550, 20, 0.12, t.ink));
+  parts.push(right(`STREAK ${stats.currentStreak}D · LONGEST ${stats.longestStreak}D`, W - M, 550, 15, 0.08, t.muted));
+  for (const [row, label] of [[1, "MON"], [3, "WED"], [5, "FRI"]] as Array<[number, string]>) {
+    parts.push(text(mono, label, M, gy + row * pitch + 8, 13, 0.08, t.muted));
+  }
+  let lastMonth = -1;
+  let lastLabelX = -100;
+  for (let w = 0; w < cols2 - 1; w++) {
+    const firstDay = data.weeks[w].find((d) => d.date);
+    if (!firstDay) continue;
+    const month = new Date(firstDay.date + "T00:00:00Z").getUTCMonth();
+    if (month !== lastMonth) {
+      const x = gx + w * pitch;
+      if (x - lastLabelX >= 34) {
+        parts.push(text(mono, MONTHS[month], x, gy - 12, 15, 0.1, t.muted));
+        lastLabelX = x;
+      }
+      lastMonth = month;
+    }
+  }
+  for (let w = 0; w < cols2; w++) {
+    const week = data.weeks[w];
+    for (let d = 0; d < 7; d++) {
+      const day = week[d];
+      if (!day || !day.date) continue;
+      const x = gx + w * pitch;
+      const y = gy + d * pitch;
+      parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cell}" height="${cell}" rx="1.9" fill="${green[level(day.count)]}"/>`);
+    }
+  }
+  const legendY = 696;
+  parts.push(text(monoM, "LESS", M, legendY, 16, 0.12, t.muted));
+  for (let i = 0; i < 5; i++) {
+    parts.push(`<rect x="${M + 46 + i * 15}" y="${legendY - 12}" width="11" height="11" rx="2.4" fill="${green[i]}"/>`);
+  }
+  parts.push(text(monoM, "MORE", M + 46 + 5 * 15 + 8, legendY, 16, 0.12, t.muted));
+
+  // Language volume bar and two-column legend.
+  const totalBytes = data.languages.reduce((s, l) => s + l.bytes, 0) || 1;
+  const top = data.languages.slice(0, 4);
+  const otherBytes = data.languages.slice(4).reduce((s, l) => s + l.bytes, 0);
+  const entries = [...top, ...(otherBytes > 0 ? [{ name: "Other", bytes: otherBytes }] : [])];
+  const swatches = [t.accent, green[4], key === "dark" ? "#B45F33" : "#8B6A51", t.muted, t.hairline];
+  parts.push(text(monoM, "LANGUAGE VOLUME", M, 740, 20, 0.12, t.ink));
+  const barTop = 754;
+  const barW = W - 2 * M;
+  parts.push(`<rect x="${M}" y="${barTop}" width="${barW}" height="8" rx="4" fill="${t.hairline}"/>`);
+  let bx = M;
+  entries.forEach((e, i) => {
+    const w = Math.max(3, (e.bytes / totalBytes) * barW);
+    if (bx + w > M + barW) return;
+    parts.push(`<rect x="${bx.toFixed(1)}" y="${barTop}" width="${Math.max(2, w - 2).toFixed(1)}" height="8" rx="2.5" fill="${swatches[i]}"/>`);
+    bx += w;
+  });
+  entries.forEach((e, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = M + col * 332;
+    const y = 798 + row * 30;
+    const pct = Math.round((e.bytes / totalBytes) * 100);
+    parts.push(`<rect x="${x}" y="${y - 10}" width="9" height="9" rx="2" fill="${swatches[i]}"/>`);
+    parts.push(text(mono, e.name.toUpperCase(), x + 16, y, 18, 0.08, t.ink));
+    parts.push(right(`${pct}%`, x + 316, y, 17, 0.06, t.muted));
+  });
+
+  // Footer.
+  parts.push(`<line x1="${M}" y1="${H - 46}" x2="${W - M}" y2="${H - 46}" stroke="${t.hairline}" stroke-width="1"/>`);
+  parts.push(text(mono, `SOURCE — GITHUB CONTRIBUTION GRAPH FOR @${data.login.toUpperCase()}`, M, H - 22, 14, 0.12, t.muted));
+  parts.push(right("SINCE " + new Date(data.createdAt).getUTCFullYear(), W - M, H - 22, 14, 0.12, t.muted));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="mtitle mdesc">
+<title id="mtitle">Activity ledger for ${data.login}</title>
+<desc id="mdesc">${stats.total} contributions in the last 12 months, ${stats.activeDays} active days, best day ${stats.bestDay}, ${data.publicRepos} public repositories, with a contribution calendar and language volume bar.</desc>
+${parts.join("\n")}
+</svg>
+`;
+}
+
 async function main() {
   const data = await fetchData();
   const stats = computeStats(data.weeks);
@@ -311,7 +445,9 @@ async function main() {
   for (const key of ["dark", "light"] as const) {
     const svg = buildSvg(data, stats, key);
     await Bun.write(join(outDir, `activity-${key}.svg`), svg);
-    console.log(`wrote assets/activity/activity-${key}.svg (${(svg.length / 1024).toFixed(1)} KB)`);
+    const mobile = buildMobileSvg(data, stats, key);
+    await Bun.write(join(outDir, `activity-${key}-mobile.svg`), mobile);
+    console.log(`wrote assets/activity/activity-${key}.svg (${(svg.length / 1024).toFixed(1)} KB) and activity-${key}-mobile.svg (${(mobile.length / 1024).toFixed(1)} KB)`);
   }
   console.log(`login=${data.login} weeks=${data.weeks.length} total=${stats.total} activeDays=${stats.activeDays} bestDay=${stats.bestDay} streak=${stats.currentStreak}/${stats.longestStreak} repos=${data.publicRepos}`);
   console.log("languages:", data.languages.slice(0, 6).map((l) => `${l.name}=${l.bytes}`).join(", "));

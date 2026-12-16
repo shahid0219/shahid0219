@@ -1,10 +1,12 @@
-# Source photographs
+# Source photographs — archive
 
-Original, unedited reference photographs of Shahid. They are kept here, separate from the generated artwork in [`../../assets/`](../../assets), so the portrait pipeline can be rebuilt from scratch.
+Original, unedited reference photographs of Shahid, kept as backups in this repository.
 
-| File | Size | Used for |
+The active artwork uses the monochrome portrait in [`../portrait.png`](../portrait.png). These photographs are not used by the current portrait or hero builds.
+
+| File | Size | Status |
 | --- | --- | --- |
-| `portrait-01.jpg` | 522 × 906 | Primary reference. The 264 × 264 crop at `(104, 88)` feeds the pixel portrait, the hero pixel plate and the static posters. |
-| `portrait-02.jpg` | 755 × 948 | Secondary reference (identity check while tuning the palette and crop). Not embedded in any generated asset. |
+| `portrait-01.jpg` | 522 × 906 | Archived reference. Source for the earlier animated portrait. |
+| `portrait-02.jpg` | 755 × 948 | Archived secondary reference. |
 
-The crop and palette live in [`scripts/lib/portrait.ts`](../../scripts/lib/portrait.ts). Run `bun run build:portrait` to regenerate `assets/portrait/portrait-dark.gif`, `portrait-light.gif` and the PNG posters.
+The active source and tone mappings live in [`scripts/lib/portrait.ts`](../../scripts/lib/portrait.ts). Run `bun run build:portrait` to regenerate `assets/portrait/portrait-dark.gif`, `portrait-light.gif` and the PNG posters from `source/portrait.png`.

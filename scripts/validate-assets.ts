@@ -84,6 +84,8 @@ const svgFiles = [
   "assets/hero-light.svg",
   "assets/activity/activity-dark.svg",
   "assets/activity/activity-light.svg",
+  "assets/activity/activity-dark-mobile.svg",
+  "assets/activity/activity-light-mobile.svg",
 ];
 for (const rel of svgFiles) {
   const p = join(root, rel);

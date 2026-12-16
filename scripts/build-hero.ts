@@ -4,8 +4,10 @@
 import { join } from "node:path";
 import { mkdirSync, readFileSync } from "node:fs";
 import * as opentypeNs from "opentype.js";
-import { rgbToOklab } from "./lib/color.ts";
-import { buildPortrait, THEMES, N, type Theme } from "./lib/portrait.ts";
+import {
+  buildPortrait, THEMES, N, PORTRAIT_COL0, PORTRAIT_COLS, PORTRAIT_ROW0, PORTRAIT_ROWS,
+  type Theme,
+} from "./lib/portrait.ts";
 
 const opentype: any = (opentypeNs as any).default ?? opentypeNs;
 const W = 1440;
@@ -108,8 +110,7 @@ const PLATE_N = 12;
 function buildHero(key: "dark" | "light"): string {
   const t = HERO[key];
   const theme: Theme = THEMES[key];
-  const mode = key === "dark" ? "ramp" : "color";
-  const portrait = buildPortrait(theme, mode);
+  const portrait = buildPortrait(theme);
 
   // --- Wordmark layout ------------------------------------------------
   const nameLeft = 64;
@@ -143,17 +144,30 @@ function buildHero(key: "dark" | "light"): string {
   const cell = 12;
   const pitch = 15;
 
-  // Sample the portrait at 12 x 12.
+  // Sample the portrait region of the 40 x 40 grid as a 12 x 12 plate.
   const plateCells: Array<{ x: number; y: number; fill: string; delay: string }> = [];
   for (let r = 0; r < PLATE_N; r++) {
     for (let c = 0; c < PLATE_N; c++) {
-      const pr = Math.min(N - 1, Math.floor(((r + 0.5) * N) / PLATE_N));
-      const pc = Math.min(N - 1, Math.floor(((c + 0.5) * N) / PLATE_N));
-      const px = portrait.cells[pr * N + pc].pixel;
-      const bgOklab = rgbToOklab(theme.portraitBg);
-      const po = rgbToOklab(px);
-      const close = Math.hypot(po[0] - bgOklab[0], po[1] - bgOklab[1], po[2] - bgOklab[2]) < 0.035;
-      const fill = close ? t.gridCell : `#${px.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+      const r0 = PORTRAIT_ROW0 + Math.floor((r * PORTRAIT_ROWS) / PLATE_N);
+      const r1 = Math.max(r0 + 1, PORTRAIT_ROW0 + Math.floor(((r + 1) * PORTRAIT_ROWS) / PLATE_N));
+      const c0 = PORTRAIT_COL0 + Math.floor((c * PORTRAIT_COLS) / PLATE_N);
+      const c1 = Math.max(c0 + 1, PORTRAIT_COL0 + Math.floor(((c + 1) * PORTRAIT_COLS) / PLATE_N));
+      let pr = 0, pg = 0, pb = 0, pl = 0, count = 0;
+      for (let rr = r0; rr < r1; rr++) {
+        for (let cc = c0; cc < c1; cc++) {
+          const cell = portrait.cells[rr * N + cc];
+          pr += cell.pixel[0];
+          pg += cell.pixel[1];
+          pb += cell.pixel[2];
+          pl += 0.2126 * cell.photo[0] + 0.7152 * cell.photo[1] + 0.0722 * cell.photo[2];
+          count++;
+        }
+      }
+      const px = [pr / count, pg / count, pb / count];
+      // The source's near-black background stays as the quiet plate grid.
+      const fill = pl / count < 12
+        ? t.gridCell
+        : `#${px.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
       const diag = (c + r) / (2 * (PLATE_N - 1)); // 0 .. 1
       const delay = -(diag * 3.4 + 0.4).toFixed(2);
       plateCells.push({ x: innerX + c * pitch, y: innerY + r * pitch, fill, delay });

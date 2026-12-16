@@ -10,7 +10,7 @@ Everything visible in this repository is generated from source in `scripts/`. No
 | Ink | Paper `#F3E9DA` | Ink `#14110E` |
 | Accent | Amber `#F2B24C` | Vermilion `#C8452C` |
 | Hairline | `#2A2F36` | `#D5CAB6` |
-| Portrait treatment | Ember duotone ramp (11 stops) | Full-colour risograph palette |
+| Portrait treatment | Monochrome ramp (11 stops) | Ink-on-paper monochrome ramp (11 stops) |
 | Contribution greens | GitHub dark scale | GitHub light scale, paper-tinted empty cells |
 
 - **Display type:** Instrument Serif (Regular + Italic), converted to outlines so the artwork renders identically on every device.
@@ -20,23 +20,23 @@ Everything visible in this repository is generated from source in `scripts/`. No
 
 ## 1. Animated pixel portrait — `scripts/build-portrait.ts`
 
-Source: `source/photos/portrait-01.jpg`, cropped to 264 × 264 at `(104, 88)` and resampled to 640 × 640.
+Source: `source/portrait.png` (237 × 410), fitted to 640 × 640 on the theme canvas colour without cropping.
 
 | Stage | Time | What happens |
 | --- | --- | --- |
-| Photograph | 0.00 – 1.05 s | Original photo; a warm scanning line passes over it |
+| Portrait | 0.00 – 1.05 s | Source monochrome portrait; a scanning line passes over it |
 | Mosaic | 1.05 – 1.65 s | Block size grows from 1 px to 16 px (40 × 40 cells) |
 | Break apart | 1.65 – 2.25 s | Blocks contract into 13 px squares with 2 px gaps |
 | Fold | 2.45 – 3.80 s | 1,600 squares fly into a 40 × 7 contribution graph; each column's brightness sets its green level |
 | Settle | 3.80 – 4.95 s | Landing pulse, legend (`LESS ▪▪▪▪▪ MORE`) fades in |
 | Illuminate | 4.95 – 6.67 s | Each week-column unfolds into 40 rows; cells flash and settle into their portrait colour |
 | Hold | 6.67 – 9.45 s | Finished portrait with one slow specular sweep |
-| Return | 9.45 – 11.10 s | Squares close back into photo blocks and resolve into the photograph |
+| Return | 9.45 – 11.10 s | Squares close back into portrait blocks and resolve into the source portrait |
 | Loop | 11.40 s | Frame 0 again — seamless |
 
-**Palette mapping.** Each cell is the average of a 16 × 16 photo block (summed-area table). A face-centred vignette fades the room into the card colour. Dark theme maps luminance onto an 11-stop ember ramp; light theme snaps graded colour to a 18-colour risograph palette in OKLab space. Contribution levels come from luminance quantiles of the 280 column-bands, so the strip always spans all five levels.
+**Tone mapping.** Each cell is the average of a 16 × 16 source block (summed-area table). A face-centred vignette fades the outer field into the card colour. Dark theme maps luminance onto an 11-stop monochrome ramp ending in warm paper white; light theme maps it onto an 11-stop ink-on-paper ramp. Contribution levels come from luminance quantiles of the 280 column-bands, so the strip always spans all five levels.
 
-**GIF encoder — `scripts/lib/gif.ts`.** Written for this project: seeded global palette + median-cut for photo colours, delta frames (unchanged pixels become transparent), duplicate-frame merging (228 rendered frames → ~138 stored frames), and a standard variable-width LZW codec. Result: 640 × 640, 20 fps, 2.6 MB (dark) and 2.5 MB (light).
+**GIF encoder — `scripts/lib/gif.ts`.** Written for this project: seeded global palette + median-cut for portrait colours, delta frames (unchanged pixels become transparent), duplicate-frame merging, and a standard variable-width LZW codec. Result: 640 × 640, 20 fps, about 1.5 MB per theme.
 
 ## 2. Animated hero banner — `scripts/build-hero.ts`
 
@@ -44,7 +44,7 @@ Source: `source/photos/portrait-01.jpg`, cropped to 264 × 264 at `(104, 88)` an
 
 ## 3. Activity ledger — `scripts/build-activity.ts`
 
-Fetches the contribution calendar (GitHub GraphQL, with a public-page fallback), profile facts and per-repo language bytes, then typesets a 1200 × 470 SVG: four headline figures, a 53-week contribution calendar, legend and a language-volume bar. `.github/workflows/update-activity.yml` rebuilds and commits it daily.
+Fetches the contribution calendar (GitHub GraphQL, with a public-page fallback), profile facts and per-repo language bytes, then typesets four SVGs: a 1200 × 470 wide layout and a 720 × 924 compact mobile layout for each theme. Each has four headline figures, a 53-week contribution calendar, legend and a language-volume bar. `.github/workflows/update-activity.yml` rebuilds and commits them daily.
 
 ## 4. Work thumbnails — `assets/work/`
 
@@ -54,7 +54,7 @@ Fetches the contribution calendar (GitHub GraphQL, with a public-page fallback),
 
 ```bash
 bun install
-bun run build:portrait   # GIFs + posters (needs ImageMagick for the photo crop)
+bun run build:portrait   # GIFs + posters (needs ImageMagick for the portrait fit)
 bun run build:hero       # hero SVGs
 bun run build:activity   # activity SVGs (needs gh auth or GH_TOKEN)
 bun run validate         # references, XML, GIF and link checks

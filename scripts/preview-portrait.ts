@@ -12,27 +12,25 @@ import {
 const outDir = process.argv[2] ?? "/tmp/portrait-preview";
 mkdirSync(outDir, { recursive: true });
 
-for (const mode of ["ramp", "color"] as const) {
-  for (const key of ["dark", "light"] as const) {
-    const theme: Theme = THEMES[key];
-    const data = buildPortrait(theme, mode);
+for (const key of ["dark", "light"] as const) {
+  const theme: Theme = THEMES[key];
+  const data = buildPortrait(theme);
 
-    const c = new Canvas(SIZE, SIZE);
-    c.clear(theme.bg);
-    for (const cell of data.cells) {
-      c.fillRoundRect(OFF + cell.c * PITCH, OFF + cell.r * PITCH, CELL, CELL, RADIUS_CELL, cell.pixel);
-    }
-    c.strokeRoundRect(0.75, 0.75, SIZE - 1.5, SIZE - 1.5, CARD_RADIUS - 0.75, 1.5, theme.border);
-    c.applyRoundMask(CARD_RADIUS);
-    await Bun.write(join(outDir, `portrait-${mode}-${key}.png`), encodePNG(SIZE, SIZE, c.data));
-    console.log("wrote", mode, key);
+  const c = new Canvas(SIZE, SIZE);
+  c.clear(theme.bg);
+  for (const cell of data.cells) {
+    c.fillRoundRect(OFF + cell.c * PITCH, OFF + cell.r * PITCH, CELL, CELL, RADIUS_CELL, cell.pixel);
   }
+  c.strokeRoundRect(0.75, 0.75, SIZE - 1.5, SIZE - 1.5, CARD_RADIUS - 0.75, 1.5, theme.border);
+  c.applyRoundMask(CARD_RADIUS);
+  await Bun.write(join(outDir, `portrait-${key}.png`), encodePNG(SIZE, SIZE, c.data));
+  console.log("wrote", key);
 }
 
 // Contribution strip previews (dark)
 {
   const theme = THEMES.dark;
-  const data = buildPortrait(theme, "ramp");
+  const data = buildPortrait(theme);
   const s = new Canvas(SIZE, SIZE);
   s.clear(theme.bg);
   for (const cell of data.cells) {
