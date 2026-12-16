@@ -8,7 +8,7 @@ Scope: the three public repositories of `shahid0219` (`carepoint`, `commerce-stu
 | --- | --- | --- | --- | --- | --- | --- |
 | `carepoint` | React 19, TypeScript, Vite 7, Tailwind CSS 4, Bun, SQLite | 3.1 MB | none (needs local Bun server) | 6.9 KB, strong | none → **added** | none |
 | `commerce-studio` | React 19, TypeScript, Vite 8, Tailwind CSS 3, React Router 7 | 23.4 MB | Pages, HTTP 200 | 8.9 KB, strong | none → **added** | none |
-| `nexus-ai` | Python 3.10, FastAPI, SQLite, React 18, Vite 5, Ollama, Docker | 4.4 MB | Pages, HTTP 200 | 12.2 KB, very strong | 7 → **9 added** | none |
+| `nexus-ai` | Python 3.10, FastAPI, SQLite, React 18, Vite 5, Ollama, Docker | 4.4 MB | Pages, HTTP 200 | 12.2 KB, very strong | 7 → **9** (added `automation`, `productivity`) | none |
 
 All relative links and images in the three READMEs resolve. All external links checked in the profile README return HTTP 200.
 
