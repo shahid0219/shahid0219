@@ -1,0 +1,16 @@
+{
+  "name": "shahid-profile",
+  "private": true,
+  "type": "module",
+  "description": "Source for the GitHub profile README of Shahid — typography, pixel portrait pipeline, activity artwork.",
+  "scripts": {
+    "build": "bun run scripts/build-portrait.ts && bun run scripts/build-hero.ts && bun run scripts/build-activity.ts",
+    "build:portrait": "bun run scripts/build-portrait.ts",
+    "build:hero": "bun run scripts/build-hero.ts",
+    "build:activity": "bun run scripts/build-activity.ts",
+    "validate": "bun run scripts/validate-assets.ts"
+  },
+  "dependencies": {
+    "opentype.js": "^2.0.2"
+  }
+}
