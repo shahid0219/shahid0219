@@ -30,7 +30,6 @@ I like honest software: working demos, clearly stated limits, and a strong point
   </picture>
 </p>
 
-<p align="center"><sub>PHOTOGRAPH → MOSAIC → CONTRIBUTION GRAPH → PIXEL PORTRAIT · 40 × 40 SQUARES · 11.4 S LOOP</sub></p>
 
 The still portrait above is the supplied monochrome pixel portrait, kept unchanged. The animation is built from my own photographs ([`source/photos/`](source/photos)), not a stock illustration. Every square is averaged from the photo, printed onto a warm duotone ramp in dark mode and a full-colour risograph palette in light mode, folded into a 40-week contribution strip, then lit column by column.
 
