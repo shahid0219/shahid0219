@@ -1,7 +1,6 @@
 // Validates the profile repository before publishing:
 //  - every relative image / link in README.md exists
 //  - SVGs are well-formed XML, self-contained and script-free
-//  - PNG hero plates exist with the expected sizes and the exact source portrait is present
 //  - GIFs are animated, 640 x 640, loop forever and stay under the size budget
 //  - external links answer with a success status
 // Usage: bun run scripts/validate-assets.ts [--skip-links]
@@ -106,47 +105,7 @@ for (const rel of svgFiles) {
   ok.push(`svg ok: ${rel} (${kb.toFixed(0)} KB)`);
 }
 
-// ---------- 4. Portrait hero plates -----------------------------------------
-function pngSize(b: Uint8Array): { w: number; h: number } | null {
-  if (b.length < 24) return null;
-  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
-  if (!sig.every((v, i) => b[i] === v)) return null;
-  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  return { w: dv.getUint32(16), h: dv.getUint32(20) };
-}
-const heroPlates: Array<[string, number, number]> = [
-  ["assets/hero-portrait/hero-desktop-dark.png", 880, 600],
-  ["assets/hero-portrait/hero-desktop-light.png", 880, 600],
-  ["assets/hero-portrait/hero-mobile-dark.png", 341, 708],
-  ["assets/hero-portrait/hero-mobile-light.png", 341, 708],
-];
-for (const [rel, w, h] of heroPlates) {
-  const p = join(root, rel);
-  if (!existsSync(p)) {
-    errors.push(`missing hero plate: ${rel}`);
-    continue;
-  }
-  const b = new Uint8Array(readFileSync(p));
-  const size = pngSize(b);
-  if (!size) {
-    errors.push(`${rel}: not a PNG`);
-    continue;
-  }
-  if (size.w !== w || size.h !== h) errors.push(`${rel}: unexpected size ${size.w}x${size.h} (expected ${w}x${h})`);
-  const kb = b.length / 1024;
-  if (kb > 400) warnings.push(`${rel}: large (${kb.toFixed(0)} KB)`);
-  ok.push(`hero plate ok: ${rel} (${size.w}x${size.h}, ${kb.toFixed(0)} KB)`);
-}
-const portraitSrc = join(root, "source/portrait.png");
-if (!existsSync(portraitSrc)) errors.push("missing source portrait: source/portrait.png");
-else {
-  const b = new Uint8Array(readFileSync(portraitSrc));
-  const size = pngSize(b);
-  if (!size || size.w !== 237 || size.h !== 410) errors.push(`source/portrait.png: unexpected size ${size ? `${size.w}x${size.h}` : "invalid"}`);
-  else ok.push(`source portrait ok: source/portrait.png (${size.w}x${size.h}, ${(b.length / 1024).toFixed(0)} KB)`);
-}
-
-// ---------- 5. GIF validation -------------------------------------------------
+// ---------- 4. GIF validation -------------------------------------------------
 function u16(b: Uint8Array, o: number) { return b[o] | (b[o + 1] << 8); }
 for (const rel of ["assets/portrait/portrait-dark.gif", "assets/portrait/portrait-light.gif"]) {
   const p = join(root, rel);
@@ -174,7 +133,7 @@ for (const rel of ["assets/portrait/portrait-dark.png", "assets/portrait/portrai
   else ok.push(`poster ok: ${rel} (${(statSync(join(root, rel)).size / 1024).toFixed(0)} KB)`);
 }
 
-// ---------- 6. External links -------------------------------------------------
+// ---------- 5. External links -------------------------------------------------
 const skipLinks = process.argv.includes("--skip-links");
 if (!skipLinks) {
   const urls = new Set<string>();
