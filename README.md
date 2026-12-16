@@ -1,8 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-  <img src="assets/hero-light.svg" alt="SHAHID — Developer | Creative Technologist | Builder" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-portrait/hero-mobile-dark.png">
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/hero-portrait/hero-mobile-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-portrait/hero-desktop-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-portrait/hero-desktop-light.png">
+    <img src="assets/hero-portrait/hero-desktop-light.png" alt="SHAHID — Developer · Creative Technologist · Builder. Editorial cover: a monochrome pixel portrait of Shahid in a framed plate beside the serif wordmark, role line and the tagline Software with a point of view." width="880">
+  </picture>
+</p>
 
 ### Developer · Creative Technologist · Builder
 

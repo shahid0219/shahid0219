@@ -38,15 +38,19 @@ Source: `source/photos/portrait-01.jpg`, cropped to 264 × 264 at `(104, 88)` an
 
 **GIF encoder — `scripts/lib/gif.ts`.** Written for this project: seeded global palette + median-cut for photo colours, delta frames (unchanged pixels become transparent), duplicate-frame merging (228 rendered frames → ~138 stored frames), and a standard variable-width LZW codec. Result: 640 × 640, 20 fps, 2.6 MB (dark) and 2.5 MB (light).
 
-## 2. Animated hero banner — `scripts/build-hero.ts`
+## 2. Portrait hero cover — `scripts/build-hero-portrait.ts`
+
+Four PNG plates that frame the supplied monochrome pixel portrait (`source/portrait.png`, 237 × 410) in a ruled plate beside the outlined Instrument Serif wordmark, role line, italic tagline and a monochrome ramp: desktop 880 × 600 and mobile 341 × 708, each in dark and light themes. The portrait is embedded at native 1:1 pixels with no filter, recolour, transform or crop. Typography is outlined with opentype.js; each plate is rasterised by headless Chrome. Selected in the README with `<picture>` and combined width + colour-scheme media queries.
+
+## 3. Animated hero banner — `scripts/build-hero.ts`
 
 1440 × 472 SVG. Outlined wordmark with staggered rise-in, a looping light sweep clipped to the letterforms, the accent "I", role line, italic tagline, and a 12 × 12 pixel plate sampled from the same portrait that lights up in a diagonal wave. All motion is CSS keyframes inside the SVG; `prefers-reduced-motion` disables it. No scripts, no external fonts, no external references.
 
-## 3. Activity ledger — `scripts/build-activity.ts`
+## 4. Activity ledger — `scripts/build-activity.ts`
 
 Fetches the contribution calendar (GitHub GraphQL, with a public-page fallback), profile facts and per-repo language bytes, then typesets a 1200 × 470 SVG: four headline figures, a 53-week contribution calendar, legend and a language-volume bar. `.github/workflows/update-activity.yml` rebuilds and commits it daily.
 
-## 4. Work thumbnails — `assets/work/`
+## 5. Work thumbnails — `assets/work/`
 
 16:10 crops (800 × 500, JPEG q82) taken from the projects' own screenshots in their repositories.
 
@@ -55,9 +59,10 @@ Fetches the contribution calendar (GitHub GraphQL, with a public-page fallback),
 ```bash
 bun install
 bun run build:portrait   # GIFs + posters (needs ImageMagick for the photo crop)
-bun run build:hero       # hero SVGs
+bun run build:hero       # animated hero SVGs
+bun run build:hero-portrait # portrait hero PNG plates (needs Chrome)
 bun run build:activity   # activity SVGs (needs gh auth or GH_TOKEN)
 bun run validate         # references, XML, GIF and link checks
 ```
 
-Requires Bun 1.3+ and ImageMagick (`magick`) on the PATH. `ffmpeg` is not required.
+Requires Bun 1.3+, ImageMagick (`magick`) on the PATH and Google Chrome (or `CHROME_PATH`) for the portrait hero plates. `ffmpeg` is not required.
