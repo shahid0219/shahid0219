@@ -10,7 +10,33 @@ I'm Shahid. I enjoy figuring out how things work and turning ideas into things p
 
 I care about how something works, but I also care about how it feels to use. Most of what you'll find here comes from things I've wanted to explore, problems I've wanted to solve, or ideas I've decided to build.
 
-**Index** — [The Portrait](#the-portrait) · [Toolkit](#toolkit) · [Activity](#activity) · [Currently building](#currently-building) · [Selected Work](#selected-work) · [Experiments](#experiments-in-creative-technology) · [Things I'm exploring](#things-im-exploring) · [Contact](#contact)
+**Index** — [Featured Project](#featured-project) · [The Portrait](#the-portrait) · [Toolkit](#toolkit) · [Activity](#activity) · [Currently building](#currently-building) · [Selected Work](#selected-work) · [Experiments](#experiments-in-creative-technology) · [Things I'm exploring](#things-im-exploring) · [Contact](#contact)
+
+---
+
+## Featured Project
+
+### ODDSPHERE — An atmospheric 3D exploration game
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/work/oddsphere-banner-mobile.jpg">
+  <img src="assets/work/oddsphere-banner-desktop.jpg" alt="ODDSPHERE panoramic artwork: a lone traveller beneath a celestial ring, with floating islands in indigo, violet and amber tones." width="100%">
+</picture>
+
+An original, completed browser-based 3D exploration game set across six floating islands. Explore a mysterious world, manipulate gravity, discover hidden mechanisms, collect echoes and uncover the story behind a broken realm.
+
+- **PLAY NOW** — [shahid0219.github.io/odd-sphere](https://shahid0219.github.io/odd-sphere/)
+- **SOURCE CODE** — [github.com/shahid0219/odd-sphere](https://github.com/shahid0219/odd-sphere)
+
+`Three.js · TypeScript · Rapier · Vite · WebGL · Web Audio`
+
+**Selected gameplay screenshots**
+
+| Title | Threshold | Inverted gravity | Completion |
+| --- | --- | --- | --- |
+| ![ODDSPHERE title screen](https://raw.githubusercontent.com/shahid0219/odd-sphere/main/docs/screenshots/01-title.png) | ![ODDSPHERE Threshold island](https://raw.githubusercontent.com/shahid0219/odd-sphere/main/docs/screenshots/02-threshold.png) | ![ODDSPHERE inverted gravity](https://raw.githubusercontent.com/shahid0219/odd-sphere/main/docs/screenshots/03-inverted.png) | ![ODDSPHERE completion](https://raw.githubusercontent.com/shahid0219/odd-sphere/main/docs/screenshots/08-completion.png) |
+
+**Signature gravity mechanic.** Gravity is the core mechanic. The player inverts gravity to walk on ceilings and walls, dash across gaps and reach hidden mechanisms. Puzzles and paths are built around spatial reorientation rather than keys or switches.
 
 ---
 
